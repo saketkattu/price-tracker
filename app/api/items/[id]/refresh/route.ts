@@ -19,7 +19,7 @@ export async function POST(request: Request, { params }: RouteParams) {
         // 1. Get the item's URL
         const { data: item, error: fetchError } = await supabase
             .from('tracked_items')
-            .select('url, current_price')
+            .select('url, current_price, image_url')
             .eq('id', id)
             .single()
 
