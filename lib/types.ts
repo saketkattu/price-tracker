@@ -8,6 +8,10 @@ export interface TrackedItem {
   last_checked: string
   created_at: string
   updated_at: string
+  store: string | null
+  currency: string
+  last_error: string | null
+  consecutive_failures: number
 }
 
 export interface ApiError {

@@ -9,15 +9,25 @@ interface PriceAlertParams {
   newPrice: number
   url: string
   imageUrl?: string | null
+  currency?: string
+}
+
+const CURRENCY_LOCALE_MAP: Record<string, string> = {
+  INR: 'en-IN',
+  USD: 'en-US',
+  EUR: 'de-DE',
+  GBP: 'en-GB',
+  JPY: 'ja-JP',
 }
 
 /**
- * Format price for display
+ * Format price for display with correct currency symbol and locale
  */
-function formatPrice(price: number): string {
-  return new Intl.NumberFormat('en-IN', {
+function formatPrice(price: number, currency: string = 'INR'): string {
+  const locale = CURRENCY_LOCALE_MAP[currency] || 'en-US'
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: 'INR',
+    currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(price)
@@ -40,6 +50,7 @@ export async function sendPriceAlert({
   newPrice,
   url,
   imageUrl,
+  currency = 'INR',
 }: PriceAlertParams) {
   const direction = getPriceDirection(oldPrice, newPrice)
   const priceDiff = Math.abs(newPrice - oldPrice)
@@ -79,20 +90,20 @@ export async function sendPriceAlert({
             <div style="text-align: center; padding: 15px; background: white; border-radius: 8px; flex: 1; margin-right: 10px;">
               <div style="font-size: 12px; color: #6b7280; margin-bottom: 5px;">Previous Price</div>
               <div style="font-size: 20px; font-weight: 600; color: #6b7280; text-decoration: line-through;">
-                ${formatPrice(oldPrice)}
+                ${formatPrice(oldPrice, currency)}
               </div>
             </div>
             <div style="text-align: center; padding: 15px; background: white; border-radius: 8px; flex: 1;">
               <div style="font-size: 12px; color: #6b7280; margin-bottom: 5px;">New Price</div>
               <div style="font-size: 20px; font-weight: 600; color: ${direction === 'down' ? '#10b981' : '#f59e0b'};">
-                ${formatPrice(newPrice)}
+                ${formatPrice(newPrice, currency)}
               </div>
             </div>
           </div>
 
           <div style="text-align: center; padding: 15px; background: ${direction === 'down' ? '#d1fae5' : '#fef3c7'}; border-radius: 8px; margin-bottom: 20px;">
             <span style="font-size: 16px; font-weight: 600; color: ${direction === 'down' ? '#059669' : '#d97706'};">
-              ${direction === 'down' ? '↓' : '↑'} ${formatPrice(priceDiff)} (${percentChange}%)
+              ${direction === 'down' ? '↓' : '↑'} ${formatPrice(priceDiff, currency)} (${percentChange}%)
             </span>
           </div>
 
@@ -114,9 +125,9 @@ Price Alert: ${productName}
 
 The price has ${direction === 'down' ? 'dropped' : 'increased'}!
 
-Previous Price: ${formatPrice(oldPrice)}
-New Price: ${formatPrice(newPrice)}
-Change: ${direction === 'down' ? '-' : '+'}${formatPrice(priceDiff)} (${percentChange}%)
+Previous Price: ${formatPrice(oldPrice, currency)}
+New Price: ${formatPrice(newPrice, currency)}
+Change: ${direction === 'down' ? '-' : '+'}${formatPrice(priceDiff, currency)} (${percentChange}%)
 
 View Product: ${url}
 
